@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Invoice Payment Reminder</title>
+
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+tailwind.config = { darkMode: 'class' }
+</script>
+
+<style>
+.menu-item {
+  transition: all 0.3s ease;
+}
+.menu-item:hover {
+  transform: translateY(-5px) scale(1.03);
+  box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+}
+
+.card {
+  transition: all 0.3s ease;
+}
+.card:hover {
+  transform: translateY(-6px) scale(1.03);
+  box-shadow: 0 15px 25px rgba(0,0,0,0.2);
+}
+</style>
+
+</head>
+
+<body class="bg-gray-100 dark:bg-gray-900 text-black dark:text-white">
+
+<div class="flex">
+
+<!-- SIDEBAR -->
+<div class="w-64 min-h-screen bg-white dark:bg-gray-800 p-4 shadow">
+  <h2 class="font-bold mb-6">Invoice_Payment_Reminder</h2>
+
+  <ul class="space-y-3">
+    <li class="menu-item bg-blue-500 text-white p-2 rounded cursor-pointer">Dashboard</li>
+    <li class="menu-item p-2 rounded hover:bg-gray-200 dark:hover:bg-gray-700 cursor-pointer">Invoices</li>
+    <li class="menu-item p-2 rounded hover:bg-gray-200 dark:hover:bg-gray-700 cursor-pointer">Clients</li>
+    <li class="menu-item p-2 rounded hover:bg-gray-200 dark:hover:bg-gray-700 cursor-pointer">Reports</li>
+    <li class="menu-item p-2 rounded hover:bg-gray-200 dark:hover:bg-gray-700 cursor-pointer">Settings</li>
+  </ul>
+</div>
+
+<!-- MAIN -->
+<div class="flex-1 flex flex-col min-h-screen">
+
+<!-- HEADER -->
+<div class="bg-gray-900 text-white p-6 flex justify-between items-center">
+  <div>
+    <h1 class="text-2xl font-bold">Invoice Payment Reminder</h1>
+    <p class="text-sm text-gray-300">Track your invoices and automate payment reminders.</p>
+  </div>
+
+  <div class="flex items-center gap-2">
+    <label class="relative inline-block w-10 h-5">
+      <input type="checkbox" id="toggle" class="hidden" onclick="toggleDarkMode()">
+      <span class="absolute bg-gray-400 rounded-full w-full h-full"></span>
+      <span id="circle" class="absolute left-1 top-1 w-3 h-3 bg-white rounded-full transition"></span>
+    </label>
+    <span>Dark Mode</span>
+  </div>
+</div>
+
+<!-- CONTENT -->
+<div class="p-6 flex-1">
+
+<!-- DASHBOARD -->
+<div class="flex justify-between items-center mb-4">
+  <h2 class="text-xl font-bold">Dashboard</h2>
+  <button onclick="fetchData()" 
+class="flex items-center gap-2 border border-black text-black px-4 py-1 rounded 
+hover:bg-gray-400 hover:text-white transition duration-300">
+
+  <!-- REFRESH ICON -->
+  <svg xmlns="http://www.w3.org/2000/svg" 
+       class="w-4 h-4" 
+       fill="none" 
+       viewBox="0 0 24 24" 
+       stroke="currentColor">
+    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+      d="M4 4v5h.582M20 20v-5h-.581M5.05 9A7 7 0 0119 12a7 7 0 01-13.95 3M18.95 15A7 7 0 015 12a7 7 0 0113.95-3"/>
+  </svg>
+
+  Refresh Data
+</button>
+</div>
+
+<div class="space-y-4 mb-6">
+
+  <div class="card bg-white dark:bg-gray-800 p-4 rounded shadow">
+    <p>Total Invoices</p>
+    <h2 id="total">0</h2>
+  </div>
+
+  <div class="card bg-white dark:bg-gray-800 p-4 rounded shadow">
+    <p>Due Invoices</p>
+    <h2 id="due">0</h2>
+  </div>
+
+  <div class="card bg-white dark:bg-gray-800 p-4 rounded shadow">
+    <p>Overdue Invoices</p>
+    <h2 id="overdue">0</h2>
+  </div>
+
+</div>
+
+<!-- TABLE -->
+<div class="bg-white dark:bg-gray-800 p-4 rounded shadow mb-6">
+  <h2 class="font-bold mb-3">Invoices</h2>
+
+  <table class="w-full text-left">
+    <thead>
+      <tr class="border-b">
+        <th>#</th>
+        <th>Client</th>
+        <th>Due Date</th>
+        <th>Amount</th>
+        <th>Status</th>
+      </tr>
+    </thead>
+    <tbody id="table"></tbody>
+  </table>
+</div>
+
+<!-- ADD FORM -->
+<div class="bg-white dark:bg-gray-800 p-4 rounded shadow">
+  <h2 class="font-bold mb-3">Add New Invoice</h2>
+
+  <input id="client" placeholder="Client Name" class="w-full mb-2 p-2 border rounded">
+  <input id="date" type="date" class="w-full mb-2 p-2 border rounded">
+  <input id="amount" placeholder="Total Amount" class="w-full mb-2 p-2 border rounded">
+
+  <div class="flex gap-2">
+    <button onclick="addInvoice()" class="bg-blue-500 text-white px-3 py-1 rounded">Add Invoice</button>
+    <button onclick="resetForm()" class="bg-gray-500 text-white px-3 py-1 rounded">Reset</button>
+  </div>
+</div>
+
+</div>
+
+<!-- FOOTER -->
+<div class="bg-gray-900 text-white text-center py-4">
+  © 2024 Invoice Payment Reminder. All rights reserved.
+</div>
+
+</div>
+</div>
+
+<!-- FLOAT BUTTON -->
+<button onclick="openModal()" 
+class="fixed bottom-16 right-6 w-14 h-14 flex items-center justify-center 
+bg-blue-500 text-white text-2xl rounded-full shadow-lg 
+hover:scale-110 hover:shadow-2xl transition">
+  +
+</button>
+
+<!-- MODAL -->
+<div id="modal" class="hidden fixed inset-0 bg-black bg-opacity-50 flex justify-center items-center">
+
+<div class="bg-white dark:bg-gray-800 p-6 rounded w-96">
+<h2 class="font-bold mb-3">Add New Invoice</h2>
+
+<input id="mClient" class="w-full mb-2 p-2 border rounded" placeholder="Client">
+<input id="mDate" type="date" class="w-full mb-2 p-2 border rounded">
+<input id="mAmount" class="w-full mb-2 p-2 border rounded" placeholder="Amount">
+
+<div class="flex justify-end gap-2">
+<button onclick="closeModal()" class="bg-gray-400 px-3 py-1 rounded">Close</button>
+<button onclick="saveModal()" class="bg-blue-500 text-white px-3 py-1 rounded">Save Invoice</button>
+</div>
+
+</div>
+</div>
+
+<script>
+
+let invoices=[]
+
+// DARK MODE
+function toggleDarkMode(){
+  document.documentElement.classList.toggle("dark")
+  let circle=document.getElementById("circle")
+
+  if(document.documentElement.classList.contains("dark")){
+    circle.style.transform="translateX(20px)"
+    localStorage.setItem("theme","dark")
+  } else {
+    circle.style.transform="translateX(0px)"
+    localStorage.setItem("theme","light")
+  }
+}
+
+// LOAD
+window.onload=function(){
+  if(localStorage.getItem("theme")==="dark"){
+    document.documentElement.classList.add("dark")
+    document.getElementById("circle").style.transform="translateX(20px)"
+  }
+  fetchData()
+}
+
+// ADD
+function addInvoice(){
+  let c=client.value
+  let d=date.value
+  let a=amount.value
+
+  if(!c||!d||!a) return alert("Fill all fields")
+
+  invoices.push({client:c,date:d,amount:a,status:getStatus(d)})
+  update()
+}
+
+// MODAL SAVE
+function saveModal(){
+  let c=mClient.value
+  let d=mDate.value
+  let a=mAmount.value
+
+  if(!c||!d||!a) return alert("Fill all fields")
+
+  invoices.push({client:c,date:d,amount:a,status:getStatus(d)})
+  update()
+  closeModal()
+}
+
+// RESET
+function resetForm(){
+  client.value=""
+  date.value=""
+  amount.value=""
+}
+
+// STATUS
+function getStatus(d){
+  let today=new Date()
+  let dueDate=new Date(d)
+
+  if(dueDate < today) return "Overdue"
+  return "Due"
+}
+
+// UPDATE UI
+function update(){
+  let t=document.getElementById("table")
+  t.innerHTML=""
+
+  let dueCount=0,over=0
+
+  invoices.forEach((x,i)=>{
+    if(x.status==="Due") dueCount++
+    if(x.status==="Overdue") over++
+
+    t.innerHTML+=`
+    <tr class="border-b">
+      <td>${i+1}</td>
+      <td>${x.client}</td>
+      <td>${x.date}</td>
+      <td>$${x.amount}</td>
+      <td>
+        <span class="px-2 py-1 rounded text-white text-sm 
+        ${x.status==="Overdue"?"bg-red-500":
+          x.status==="Due"?"bg-orange-500":"bg-green-500"}">
+        ${x.status}
+        </span>
+      </td>
+    </tr>`
+  })
+
+  total.innerText=invoices.length
+  due.innerText=dueCount
+  overdue.innerText=over
+}
+
+// MODAL
+function openModal(){ modal.classList.remove("hidden") }
+function closeModal(){ modal.classList.add("hidden") }
+
+// API MOCK (3 TYPES)
+async function fetchData(){
+  let r=await fetch("https://jsonplaceholder.typicode.com/users")
+  let d=await r.json()
+
+  invoices=[
+    {client:d[0].name,date:"2024-12-01",amount:500,status:"Paid"},
+    {client:d[1].name,date:"2024-12-10",amount:800,status:"Due"},
+    {client:d[2].name,date:"2023-12-01",amount:1200,status:"Overdue"}
+  ]
+
+  update()
+}
+
+</script>
+
+</body>
+</html>
